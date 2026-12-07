@@ -44,8 +44,8 @@ Three debugfs directories with 35 nodes; plus one wireless node under mac80211, 
 1. **[Architecture and standard control plane](docs/en/overview.md)**
    <br>NI/FE/TE layering, why each port is a standalone netdev, how L2/L3 offload works, the difference from AN758x, and the three ways to touch registers
 
-2. **[Command reference](docs/en/command-reference.md)**
-   <br>All 35 debugfs nodes (plus wireless pe_status): permissions, read/write semantics, every command and a copy-pasteable example
+2. **[Command reference (detailed)](docs/en/command-reference.md)**
+   <br>All 35 debugfs nodes (plus wireless pe_status): permissions, backing hardware table and scale, what each subcommand does, the range and meaning of every option, examples, and common pitfalls
 
 ## Quick start
 

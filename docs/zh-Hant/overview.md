@@ -6,18 +6,18 @@
 
 ## 一句話結論
 
-RTL9617C 沒有外接交換晶片，也不使用 `swconfig`，更不是 DSA。交換功能由 SoC 內的 **NI 引擎**（網路介面/暫存器/DMA）和 **FE 轉發引擎**（L2/L3 解除安裝）實現，每個埠被註冊成一張**獨立網絡卡**，L2 用標準 Linux bridge，L3 用 `tc`/`nft` 解除安裝，硬體私有能力額外透過 `debugfs` 暴露。
+RTL9617C 沒有外接交換晶片，也不使用 `swconfig`，更不是 DSA。交換功能由 SoC 內的 **NI 引擎**（網路介面/寄存器/DMA）和 **FE 轉發引擎**（L2/L3 卸載）實現，每個埠被註冊成一張**獨立網絡卡**，L2 用標準 Linux bridge，L3 用 `tc`/`nft` 卸載，硬體私有能力額外透過 `debugfs` 暴露。
 
 ## 硬體分層
 
 | 層 | 元件 | 作用 |
 |---|---|---|
 | 埠 | NI（`realtek,rtl9617c-ni`，`@0x4f4300000`） | 埠 MAC、DMA、佇列管理、MIB、SerDes |
-| 轉發 | FE（L2FE + L3FE） | 二層橋接/三層路由的硬體解除安裝 |
+| 轉發 | FE（L2FE + L3FE） | 二層橋接/三層路由的硬體卸載 |
 | 流量 | TE（L2TE + L3TE） | policer、整形、WRED/PIE、DoS、ACL |
 | PON | 獨立 MAC 塊 | GPON/EPON/XG-PON/XGS-PON，與交換互不影響 |
 
-驅動 `ni_main.c` 在 probe 時 `devm_platform_ioremap_resource_byname()` 對映 `ni`、`dma`、`qm-axi`、`reset`、`fe-axi` 五個區域，再用 `devm_regmap_init_mmio()` 包成 regmap，所有讀寫走 `rtl_ni_read/write/rmw`。**這就是為什麼核心暫存器不在 MDIO 上**——不像 MT753x 那樣能用 `mdio-netlink` 位元組碼旁路。
+驅動 `ni_main.c` 在 probe 時 `devm_platform_ioremap_resource_byname()` 對映 `ni`、`dma`、`qm-axi`、`reset`、`fe-axi` 五個區域，再用 `devm_regmap_init_mmio()` 包成 regmap，所有讀寫走 `rtl_ni_read/write/rmw`。**這就是為什麼核心寄存器不在 MDIO 上**——不像 MT753x 那樣能用 `mdio-netlink` 位元組碼旁路。
 
 ## 埠怎麼呈現
 
@@ -54,7 +54,7 @@ ip link set lan3 master br-lan
 ip link set br-lan up
 ```
 
-看 FDB（含硬體解除安裝項）：
+看 FDB（含硬體卸載項）：
 
 ```
 bridge fdb show br br-lan
@@ -79,7 +79,7 @@ ip link set lan2 type bridge_slave isolated on
 
 **示例**
 
-建 flowtable 並做硬體解除安裝：
+建 flowtable 並做硬體卸載：
 
 ```
 tc qdisc add dev lan1 clsact
@@ -96,7 +96,7 @@ nft add chain inet filter fwd { type filter hook forward priority 0; }
 nft add rule inet filter fwd ip protocol tcp flow add @ft
 ```
 
-確認解除安裝：
+確認卸載：
 
 ```
 tc -s filter show dev lan1 ingress
@@ -129,7 +129,7 @@ tc -s filter show dev lan1 ingress
 | 私有介面 | FE/TE 的 debugfs | `ppe`、`wedN` 等 debugfs |
 | swconfig | 無 | 無（配置裡顯式關閉） |
 
-## 暫存器訪問
+## 寄存器訪問
 
 | 方式 | 適用 | 說明 |
 |---|---|---|
@@ -137,4 +137,4 @@ tc -s filter show dev lan1 ingress
 | `/dev/mem` + `mmap` | 僅除錯 | 需要 root，`CONFIG_IO_STRICT_DEVMEM` 下只能碰已註冊的 MMIO；有踩壞 DMA 描述符的風險 |
 | `debugfs reg_write` | PON 塊 | 需 `debug_poke=1`，無鎖、無過濾，實驗專用 |
 
-**不要**指望 `mdio-netlink`：核心暫存器是 MMIO，不在 MDIO 匯流排上，讀不到。
+**不要**指望 `mdio-netlink`：核心寄存器是 MMIO，不在 MDIO 匯流排上，讀不到。

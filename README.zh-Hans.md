@@ -44,8 +44,8 @@ RTL9617C 常被当成「又一个 OpenWrt 设备」，但它的交换控制方�
 1. **[架构与标准控制面](docs/zh-Hans/overview.md)**
    <br>NI/FE/TE 分层、端口为什么是独立网卡、L2/L3 怎么卸载、和 AN758x 的区别、寄存器访问的三种方式
 
-2. **[命令参考](docs/zh-Hans/command-reference.md)**
-   <br>35 个 debugfs 节点（外加无线 pe_status）的权限、读写语义、全部命令与可粘贴示例
+2. **[命令参考（详解）](docs/zh-Hans/command-reference.md)**
+   <br>35 个 debugfs 节点（外加无线 pe_status）的权限、底层硬件表与规模、每条子命令的作用、每个选项的取值范围和含义、示例、常见坑
 
 ## 快速上手
 

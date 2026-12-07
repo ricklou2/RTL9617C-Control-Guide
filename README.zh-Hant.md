@@ -19,8 +19,8 @@ RTL9617C 常被當成「又一個 OpenWrt 裝置」，但它的交換控制方�
 | 層面 | 用什麼控制 | 核心入口 |
 |---|---|---|
 | 埠 / 鏈路 / PHY | `ip`、`ethtool`、phylink | `ni_port.c` |
-| L2（VLAN/FDB/MDB/STP） | 標準 Linux bridge | `fe_bridge.c` 註冊 switchdev notifier，監聽 `FDB_ADD/DEL`、`PORT_OBJ_ADD/DEL`(MDB)、`PORT_ATTR_SET`，解除安裝到 FE |
-| L3（路由 / NAT fast path） | `tc flower` + `flowtable` / `nft` | `ndo_setup_tc` → `fe_cls.c`，flowtable 解除安裝到 FE |
+| L2（VLAN/FDB/MDB/STP） | 標準 Linux bridge | `fe_bridge.c` 註冊 switchdev notifier，監聽 `FDB_ADD/DEL`、`PORT_OBJ_ADD/DEL`(MDB)、`PORT_ATTR_SET`，卸載到 FE |
+| L3（路由 / NAT fast path） | `tc flower` + `flowtable` / `nft` | `ndo_setup_tc` → `fe_cls.c`，flowtable 卸載到 FE |
 | 埠映象 | 私有 debugfs `mirror`（0600 可寫） | `fe_main.c` |
 | 硬體診斷 / 安全 / QoS | 私有 debugfs | FE / TE 目錄 |
 
@@ -42,10 +42,10 @@ RTL9617C 常被當成「又一個 OpenWrt 裝置」，但它的交換控制方�
 ## 文件索引
 
 1. **[架構與標準控制面](docs/zh-Hant/overview.md)**
-   <br>NI/FE/TE 分層、埠為什麼是獨立網絡卡、L2/L3 怎麼解除安裝、和 AN758x 的區別、暫存器訪問的三種方式
+   <br>NI/FE/TE 分層、埠為什麼是獨立網絡卡、L2/L3 怎麼卸載、和 AN758x 的區別、寄存器訪問的三種方式
 
-2. **[命令參考](docs/zh-Hant/command-reference.md)**
-   <br>35 個 debugfs 節點（外加無線 pe_status）的權限、讀寫語義、全部命令與可貼上示例
+2. **[命令參考（詳解）](docs/zh-Hant/command-reference.md)**
+   <br>35 個 debugfs 節點（外加無線 pe_status）的權限、底層硬體表與規模、每條子命令的作用、每個選項的取值範圍和含義、示例、常見坑
 
 ## 快速上手
 
@@ -74,7 +74,7 @@ head -1 /sys/kernel/debug/rtl9617c_te/te_flow
 cat /sys/kernel/debug/rtl9617c-pon/state
 ```
 
-建橋（自動解除安裝到 FE）：
+建橋（自動卸載到 FE）：
 
 ```
 ip link add br-lan type bridge
@@ -104,7 +104,7 @@ echo 'port 2'     > /sys/kernel/debug/4f4300000.ethernet/mirror
 
 - 本專案只覆蓋 RTL9617C 的控制面，不含 LuCI、netifd 配置、Wi-Fi 驅動本身的調參。
 - 內容透過對 `crysister/rtl9617c-immortalwrt` 與 `Enceka/ponwrt` 原始碼的靜態分析整理，**未在真實裝置上逐條執行**。不同板型、不同核心小版本的節點和引數可能有差異，以本機原始碼/幫助為準。
-- 暫存器與交換表寫入可能中斷網路或使裝置失聯，請把破壞性操作限制在實驗裝置上。
+- 寄存器與交換表寫入可能中斷網路或使裝置失聯，請把破壞性操作限制在實驗裝置上。
 - AN758x（EN7581/AN7583）是另一套架構（mt7530 DSA），對照說明見 overview 的最後一節，不要照搬本文命令。
 
 ## 許可
