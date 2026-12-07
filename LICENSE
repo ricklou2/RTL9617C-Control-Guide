@@ -1,0 +1,30 @@
+Documentation license
+=====================
+
+Copyright (C) 2025 RTL9617C-Control-Guide contributors
+
+This documentation is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 2 of the License, or
+(at your option) any later version.
+
+This documentation is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this documentation.  If not, see <https://www.gnu.org/licenses/>.
+
+SPDX-License-Identifier: GPL-2.0-or-later
+
+---
+
+Note on quoted source code
+--------------------------
+
+Short excerpts and identifiers quoted from the RTL9617C kernel driver
+(register names, usage comments, command keywords) originate from
+`crysister/rtl9617c-immortalwrt` and remain copyright Realtek
+Semiconductor and the respective contributors, distributed under GPL-2.0.
+They are quoted here for documentation purposes only.
